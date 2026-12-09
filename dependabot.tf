@@ -41,7 +41,27 @@ resource "github_repository_dependabot_security_updates" "updates" {
 # and only uv.lock moves. Nobody resolves against an application, so its
 # requirements follow the versions it is tested with. A uv entry with no
 # project, or an unknown one, fails the plan.
+#
+# STOP: HASHICORP IS FROZEN. HashiCorp is investigating unauthorized access
+# to HCP Terraform and possibly malicious activity in its CI systems
+# (HCSEC-2026-64, https://discuss.hashicorp.com/t/78844). Until Chris lifts
+# the freeze by reverting the commit that added it, a repository that has a
+# terraform entry gets no update to any Terraform provider or to
+# HashiCorp's actions.
 locals {
+  hashicorp_freeze = {
+    for ecosystem, dependency in { terraform = "*", github-actions = "hashicorp/*" } : ecosystem => [{
+      dependency = dependency
+      versions   = null
+      reason = chomp(<<-EOT
+        STOP: HASHICORP IS FROZEN. Do not remove this or update these by
+        hand. HashiCorp is investigating an intrusion, HCSEC-2026-64:
+        https://discuss.hashicorp.com/t/78844
+      EOT
+      )
+    }]
+  }
+
   uv_versioning = {
     library     = "lockfile-only"
     application = "increase"
@@ -49,19 +69,30 @@ locals {
 
   dependabot_updates = {
     for name, repository in local.repositories : name => concat(
-      [{ ecosystem = "github-actions", directories = ["/"], versioning = null, ignore = [] }],
+      [{
+        ecosystem   = "github-actions"
+        directories = ["/"]
+        versioning  = null
+        ignore = [
+          for ignored in local.hashicorp_freeze["github-actions"] : ignored
+          if contains(try(repository.dependabot[*].ecosystem, []), "terraform")
+        ]
+      }],
       [
         for update in repository.dependabot : {
           ecosystem   = update.ecosystem
           directories = try(update.directories, ["/"])
           versioning  = update.ecosystem == "uv" ? local.uv_versioning[update.project] : null
-          ignore = [
-            for ignored in try(update.ignore, []) : {
-              dependency = ignored.dependency
-              versions   = try(ignored.versions, null)
-              reason     = ignored.reason
-            }
-          ]
+          ignore = concat(
+            [
+              for ignored in try(update.ignore, []) : {
+                dependency = ignored.dependency
+                versions   = try(ignored.versions, null)
+                reason     = ignored.reason
+              }
+            ],
+            update.ecosystem == "terraform" ? local.hashicorp_freeze.terraform : [],
+          )
         }
       ],
     ) if repository.dependabot != false
