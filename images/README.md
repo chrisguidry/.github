@@ -5,8 +5,8 @@ Every repository here that publishes a container image builds it with
 writes the image's OCI keys
 ([`org.opencontainers.image.*`](https://github.com/opencontainers/image-spec/blob/main/annotations.md)).
 [`docker-bake.hcl`](docker-bake.hcl) here is the reference copy.  Each
-repository holds its own copy of its variables and its three functions,
-word for word, so a build reads no file from outside its repository.
+repository copies the variables and functions verbatim so builds can
+run using files from that repository alone.
 
 The keys live in the bake file and not in the Dockerfile for two
 reasons.  A `LABEL` that changes on each commit would sit in the
@@ -36,10 +36,9 @@ of the same key that the base image set.  A config label passes into
 every image built `FROM` it, so an image whose base sets an OCI key that
 we do not use sets that key to `""`.
 
-Each key is written twice: as a label in the image config, which
-`docker inspect`, syft, and Trivy read, and as an annotation on the
-image index and each image manifest, which ghcr.io reads for the
-description of a multi-platform image.  A local `--load` exports no
+Bake writes each key as a label in the image config for `docker inspect`,
+syft, and Trivy. It also annotates the image index and each image
+manifest so ghcr.io can show the description of a multi-platform image.  A local `--load` exports no
 index, and BuildKit refuses an index annotation there, so only a build
 with `REVISION` set writes annotations.
 
