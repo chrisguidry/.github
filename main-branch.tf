@@ -1,4 +1,4 @@
-# One ruleset per public repository, named main, on its default branch.
+# One ruleset per repository, named main, on its default branch.
 # Every repository keeps a linear history that no one rewrites or deletes.
 #
 # A repository in the pr or the checks tier gets a second ruleset, named
@@ -26,7 +26,7 @@ variable "settings_app_id" {
 }
 
 resource "github_repository_ruleset" "main" {
-  for_each = local.public
+  for_each = local.repositories
 
   name        = "main"
   repository  = github_repository.repository[each.key].name
@@ -48,7 +48,7 @@ resource "github_repository_ruleset" "main" {
 }
 
 resource "github_repository_ruleset" "main_checks" {
-  for_each = { for name, repository in local.public : name => repository if repository.tier != "push" }
+  for_each = { for name, repository in local.repositories : name => repository if repository.tier != "push" }
 
   name        = "main checks"
   repository  = github_repository.repository[each.key].name

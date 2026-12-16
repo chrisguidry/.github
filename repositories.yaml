@@ -1,10 +1,10 @@
 # Every repository under github.com/chrisguidry that is neither a fork nor
 # archived, and what it sets beyond the standard in repositories.tf and
-# rulesets.tf. An entry of {} takes the standard as it is.
+# main-branch.tf. An entry of {} takes the standard as it is.
 #
-#   visibility: private    The repository is private. GitHub's Free plan
-#                          gives a private repository no rulesets and no
-#                          secret scanning, so it gets neither.
+#   visibility: private    The repository is private, and gets no secret
+#                          scanning, CodeQL, or private vulnerability
+#                          reporting. Its rulesets need GitHub Pro.
 #   discussions: true      GitHub Discussions are on.
 #   tier: pr               Changes reach main only through a pull request
 #                          whose "All checks passed" job succeeded.

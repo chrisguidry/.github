@@ -1,4 +1,4 @@
-# One ruleset per public repository, named tags, on every tag. Only the
+# One ruleset per repository, named tags, on every tag. Only the
 # repository's admins create, move, or delete a tag, so a token that can
 # push a branch cannot cut a release, and docket publishes when a release
 # is created.
@@ -14,7 +14,7 @@ locals {
 }
 
 resource "github_repository_ruleset" "tags" {
-  for_each = local.public
+  for_each = local.repositories
 
   name        = "tags"
   repository  = github_repository.repository[each.key].name

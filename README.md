@@ -39,8 +39,10 @@ each one sets beyond the standard.  The standard is:
 publishes a container image: the OCI keys it writes, and the bake file
 that writes them.
 
-A private repository gets the merge settings only, since GitHub's Free
-plan gives it no rulesets and no secret scanning.
+A private repository gets no secret scanning, CodeQL, or private
+vulnerability reporting, because GitHub offers them only on a personal
+account's public repositories.  Its rulesets and auto-merge need GitHub
+Pro, and an apply fails without it.
 
 ## Applying
 
