@@ -76,9 +76,13 @@ jobs:
       - run: terraform init -input=false
       - run: terraform validate
 
+      # A plan takes no lock on the state, since it never writes the
+      # state. A run that is cancelled or times out while it holds the
+      # lock leaves the lock behind, and every later run waits on it.
+      # Only the apply locks.
       - name: Plan
         if: github.event_name == 'pull_request'
-        run: terraform plan -input=false -lock-timeout=5m -out=tfplan
+        run: terraform plan -input=false -lock=false -out=tfplan
 
       # One comment on the pull request, updated by each run, so the plan
       # is read there rather than in this log. It also goes to the run's
@@ -94,7 +98,7 @@ jobs:
       # the run.
       - name: Plan, failing on any change
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-        run: terraform plan -input=false -detailed-exitcode -lock-timeout=5m
+        run: terraform plan -input=false -detailed-exitcode -lock=false
 
       - name: Report CodeQL that is off
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
