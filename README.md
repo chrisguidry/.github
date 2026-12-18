@@ -65,12 +65,18 @@ terraform apply
 
 A new entry in `repositories.yaml` creates its repository.  An entry for
 a repository that already exists adopts it by import, and the plan fails
-when GitHub has a repository that the file does not list.  Terraform
-archives rather than deletes a repository dropped from the list.
+when GitHub has a repository that the file does not list.
+
+To archive a repository, archive it on GitHub with `gh repo archive`,
+remove each of its instances from the state with `terraform state rm`,
+and then drop its entry.  Dropping the entry alone fails the plan,
+because `prevent_destroy` refuses to archive the repository, and the
+plan still finds it unarchived on GitHub.
 
 ## CI
 
-A pull request plans, and a push to main applies, turns on any CodeQL
+A pull request plans and posts the plan as a comment on itself, which
+each run updates.  A push to main applies, turns on any CodeQL
 that is off, requires approval for forks' pull requests where it is
 not required, and turns on private vulnerability reporting where it is
 off.  A daily run fails when its plan has any change in it, or

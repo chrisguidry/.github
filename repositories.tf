@@ -55,8 +55,9 @@ resource "github_repository" "repository" {
   # A new repository starts with one commit, so main exists for its ruleset.
   auto_init = true
 
-  # A repository dropped from repositories.yaml is archived, not deleted,
-  # and prevent_destroy stops even that until someone removes this line.
+  # Should a repository ever be destroyed, GitHub archives it rather than
+  # deleting it, and prevent_destroy refuses even that. The README says
+  # how to archive a repository on purpose.
   archive_on_destroy = true
 
   lifecycle {

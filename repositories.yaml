@@ -54,12 +54,6 @@ docket:
     - ecosystem: cargo
       directories: [/rust]
 
-etrade-mcp:
-  tier: checks
-  dependabot:
-    - ecosystem: uv
-      project: application
-
 healthchecks-operator:
   tier: checks
   dependabot:
