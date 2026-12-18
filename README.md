@@ -75,7 +75,8 @@ plan still finds it unarchived on GitHub.
 
 ## CI
 
-A pull request plans, and a push to main applies, turns on any CodeQL
+A pull request plans and posts the plan as a comment on itself, which
+each run updates.  A push to main applies, turns on any CodeQL
 that is off, requires approval for forks' pull requests where it is
 not required, and turns on private vulnerability reporting where it is
 off.  A daily run fails when its plan has any change in it, or

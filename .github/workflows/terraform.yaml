@@ -34,6 +34,10 @@ jobs:
     name: Terraform
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    permissions:
+      contents: read
+      # The plan's comment on its pull request.
+      pull-requests: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -74,7 +78,17 @@ jobs:
 
       - name: Plan
         if: github.event_name == 'pull_request'
-        run: terraform plan -input=false -lock-timeout=5m
+        run: terraform plan -input=false -lock-timeout=5m -out=tfplan
+
+      # One comment on the pull request, updated by each run, so the plan
+      # is read there rather than in this log. It also goes to the run's
+      # summary.
+      - name: Comment the plan on the pull request
+        if: github.event_name == 'pull_request'
+        uses: borchero/terraform-plan-comment@f585438eda2fa77c6f275994b92aeccd86ef3542 # v3.2.0
+        with:
+          token: ${{ github.token }}
+          planfile: tfplan
 
       # -detailed-exitcode exits 2 when the plan has changes, which fails
       # the run.
