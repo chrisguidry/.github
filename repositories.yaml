@@ -158,6 +158,13 @@ transom:
           reason: |-
             Robolectric runs only the framework jar its own release
             names, so this moves when Robolectric does, by hand.
+        - dependency: org.jetbrains.kotlin.*
+          versions: [">=2.4.30"]
+          reason: |-
+            CodeQL's Kotlin extractor reads versions below 2.4.30, and
+            CodeQL does not run on a pull request, so a newer Kotlin
+            would merge and then fail on main. Remove this when CodeQL
+            supports 2.5.0.
 
 uncalled-for:
   discussions: true
